@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rasavelle — A world of recipes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <link rel="stylesheet" href="assets/css/rasavelle.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="back-btn" id="backBtn" type="button" aria-label="Go back">← Back</button><a class="brand" href="#home" id="brandHome" aria-label="Rasavelle home">rasavelle<span>.</span></a>
+  <nav class="nav"><a href="#home" data-route="home">Home</a><a href="#meal-types" data-route="meal-types">Meal categories</a><a href="#collections" data-route="collections">Collections</a><a href="#about" data-route="about">About</a><a href="#ai-assistant" data-route="ai-assistant">AI assistant</a><a href="https://mail.google.com/mail/?view=cm&fs=1&to=snikitha073%40gmail.com&su=Rasavelle%20Suggestion" target="_blank" rel="noopener noreferrer" class="contact-link">Suggestion box</a></nav>
+  <button class="saved" id="savedBtn">♡ Saved recipes <span id="savedCount">0</span></button>
+</header>
+<main>
+<section class="hero portal-page" id="home">
+  <div>
+    <div class="eyebrow">A little inspiration for every meal</div>
+    <h1>Good food.<br><em>Good mood.</em><br>Made by you.</h1>
+    <p>From dosa and dal to sandwiches, pancakes and pasta — find everyday Indian home-cooked favourites and easy ideas for every craving.</p>
+    <div class="searchbox"><span>⌕</span><input id="search" placeholder="Search any dish, ingredient or cuisine..." aria-label="Search recipes"><button id="searchBtn" type="button">Find a recipe</button></div>
+    <div class="hero-note">Indian home cooking, global classics and new dishes to discover.</div>
+  </div>
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1100&q=85" alt="Fresh colourful healthy food bowl">
+    <div class="floating"><strong>Cook something beautiful</strong><small>Simple ingredients · Lovely moments</small></div>
+  </div>
+</section>
+<section class="section portal-page" id="discover" style="display:none">
+  <div class="section-head"><div><div class="eyebrow">A recipe for every craving</div><h2>What sounds good today?</h2></div><div class="sub" id="resultCount"></div></div>
+  <div class="section-head" style="margin-bottom:14px"><div class="sub">Everyday favourites, Indian classics & easy bites</div><div class="filters"><select id="diet"><option value="All">All diets</option><option>Vegetarian</option><option>Vegan</option><option>Non-vegetarian</option></select><select id="time"><option value="All">Any cooking time</option><option value="20">Under 20 min</option><option value="40">Under 40 min</option></select></div></div>
+  <p style="font-size:10px;color:#92988e;margin:0 0 16px">Worldwide search uses a public recipe catalogue and may not contain every dish. Cooking times are estimates for catalogue results; check ingredients for dietary needs.</p>
+  <div class="grid" id="recipeGrid"></div>
+</section>
+<section class="section portal-page" id="saved-portal" style="display:none"><div class="eyebrow">Your personal cookbook</div><h2>Saved recipes</h2><p class="sub" style="margin:10px 0 24px">All the dishes you have saved in one place.</p><div class="grid" id="savedGrid"></div></section>
+
+<section class="section portal-page cook-portal" id="cook-portal" style="display:none">
+ <button class="mobile-sidekick-launcher" id="mobileSidekickLauncher" type="button" aria-label="Open cooking sidekick" aria-expanded="false">
+  <img class="sidekick-avatar" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true"><span class="sidekick-spark" aria-hidden="true">✦</span>
+ </button>
+ <div class="mobile-sidekick-backdrop" id="mobileSidekickBackdrop" aria-hidden="true"></div>
+
+ <div class="cook-head">
+  <div><div class="eyebrow">Your guided cooking session</div><h2 id="cookTitle">Let's cook</h2><p class="sub" id="cookIntro"></p></div>
+  <div class="cook-head-actions"><button class="chip" id="cookAskAi" type="button">✦ Open AI assistant</button></div>
+ </div>
+ <div class="cook-layout">
+  <div class="cook-main">
+   <div class="cook-photo"><img id="cookImage" alt="Selected recipe"></div>
+   <div class="cook-meta" id="cookMeta"></div>
+   <div class="cook-progress"><div class="cook-progress-track"><span id="cookProgressBar"></span></div><small id="cookProgressText">Step 1</small></div>
+   <article class="step-panel">
+    <div class="eyebrow" id="stepEyebrow">STEP 1</div>
+    <h3 id="stepTitle">Get ready</h3>
+    <p id="stepText"></p><div class="step-extra" id="stepExtra"></div>
+    <div class="step-actions"><button class="chip" id="prevStep" type="button">← Previous</button><button class="primary-btn" id="nextStep" type="button">Next step →</button></div>
+   </article>
+   <div class="ingredients-panel"><div class="ingredients-heading"><h3>Ingredients checklist</h3><label class="serving-picker" for="servingSelect"><span>Number of servings</span><select id="servingSelect" aria-label="Choose number of servings"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label></div><p class="serving-help">Ingredient quantities update automatically when you change servings.</p><ul id="cookIngredients"></ul></div>
+  </div>
+  <aside class="inline-assistant">
+   <section class="recipe-side-info">
+    <h3>Cooking notes</h3>
+    <div class="recipe-info-block"><strong>Helpful tips</strong><ul id="recipeTips"></ul></div>
+    <div class="recipe-info-block"><strong>Variations</strong><ul id="recipeVariations"></ul></div>
+    <div class="recipe-info-block"><strong>Nutrition per serving</strong><div id="recipeNutrition" class="nutrition-grid"></div><small class="nutrition-note">Nutrition values are estimates and can vary with ingredients, brands and portion sizes.</small></div>
+   </section>
+   <div class="assistant-heading"><img class="sidekick-heading-icon" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true"><div><strong>Cooking sidekick</strong><small>Ask while you cook</small></div><button type="button" class="mobile-sidekick-close" id="mobileSidekickClose" aria-label="Close cooking sidekick">×</button><button type="button" class="chat-reset" data-reset-chat="inlineChatLog">Reset chat</button></div>
+   <p class="assistant-hint">Need a substitution, timing tip or help understanding a step? Ask here without leaving your cooking guide.</p>
+   <div class="chat-suggestions"><button type="button" data-chat-prompt="Can I substitute an ingredient?">Ingredient swap</button><button type="button" data-chat-prompt="How do I know it is cooked?">Doneness</button><button type="button" data-chat-prompt="It is too spicy. How can I fix it?">Too spicy</button></div><div class="chat-log" id="inlineChatLog"><div class="chat-bubble bot">Hi! I'm here to help with this recipe. What would you like to know?</div></div>
+   <form class="chat-form" id="inlineChatForm"><input id="inlineChatInput" autocomplete="off" placeholder="Ask about this recipe..." aria-label="Ask a recipe question"><button type="submit">Send</button></form>
+   <button class="text-link" id="openFullAi" type="button">Open full AI assistant ↗</button>
+  </aside>
+ </div>
+</section>
+<section class="section portal-page ai-portal" id="ai-assistant" style="display:none">
+ <div class="eyebrow">Rasavelle cooking companion</div><h2>Ask your cooking questions.</h2>
+ <p class="sub ai-intro">Get help understanding recipe steps, ingredient swaps, cooking times and kitchen techniques.</p>
+ <div class="ai-workspace">
+  <div class="ai-context"><label for="aiRecipeSelect">Recipe context</label><select id="aiRecipeSelect"><option value="">General cooking question</option></select><p>Choose a recipe to make your questions more specific.</p></div>
+  <div class="ai-chat-shell"><div class="assistant-heading"><span class="assistant-spark">✦</span><div><strong>Rasavelle assistant</strong><small>Cooking help and guidance</small></div><button type="button" class="chat-reset" data-reset-chat="fullChatLog">Reset all chats</button></div>
+   <div class="chat-suggestions"><button type="button" data-chat-prompt="Hi! What can you help me with?">Say hello</button><button type="button" data-chat-prompt="How can I fix a dish that is too salty?">Fix salty food</button><button type="button" data-chat-prompt="Suggest an ingredient substitution.">Substitutions</button></div><div class="chat-log full-chat-log" id="fullChatLog"><div class="chat-bubble bot">Hello! Ask me about ingredients, substitutions, preparation, cooking methods or troubleshooting.</div></div>
+   <form class="chat-form" id="fullChatForm"><input id="fullChatInput" autocomplete="off" placeholder="What would you like help with?" aria-label="Ask the cooking assistant"><button type="submit">Send</button></form>
+  </div>
+ </div>
+ <p class="ai-note">Cooking guidance is generated from built-in recipe information and helpful kitchen tips. Always use your judgement for food safety, allergies and appliance instructions.</p>
+</section>
+
+<section class="section portal portal-page" id="meal-types" style="padding-top:54px;border-top:1px solid var(--line)">
+ <div class="eyebrow">Browse by meal</div><h2>What are you in the mood for?</h2>
+ <p class="sub" style="max-width:620px;line-height:1.8">Meal categories live here, separately from the home search. Pick one to explore matching recipes.</p>
+ <div class="categories" id="categories">
+  <button class="chip active" data-category="All">All meals</button>
+  <button class="chip" data-category="Breakfast">Breakfast</button>
+  <button class="chip" data-category="Lunch">Lunch</button>
+  <button class="chip" data-category="Dinner">Dinner</button>
+  <button class="chip" data-category="Drinks">Drinks</button>
+  <button class="chip" data-category="Dessert">Desserts</button>
+  <button class="chip" data-category="Snacks">Snacks</button>
+ </div>
+ <div class="sub">You can still narrow results by vegetarian, vegan or non-vegetarian in the recipe results.</div>
+</section>
+<section class="section portal portal-page" id="collections" style="padding-top:54px;border-top:1px solid var(--line)">
+ <div class="eyebrow">Your recipe bookshelf</div><h2>Collections</h2>
+ <p class="sub" style="max-width:620px;line-height:1.8">Browse a mood or a moment. Choose a collection to jump back into the recipe finder.</p>
+ <p style="max-width:650px;color:#788078;font-size:13px;line-height:1.9">Save recipes you love and build your own little cookbook. Use the heart on any recipe card to add it to Saved recipes.</p>
+ <button class="chip" onclick="document.getElementById('savedBtn').click()">Open saved recipes</button>
+ <div class="sub" style="margin-top:12px">Explore meal types in the separate Meal Categories portal, or search for any dish from the home page.</div>
+</section>
+<section class="section portal portal-page" id="about" style="padding-top:54px;border-top:1px solid var(--line)">
+ <div class="eyebrow">A little about us</div><h2>A world of flavour, one recipe at a time.</h2>
+ <p style="max-width:700px;color:#788078;font-size:13px;line-height:1.9">Rasavelle is a recipe-discovery space for everyday cooks and curious eaters. Explore familiar home-style dishes, discover food from different cultures, and find ideas across vegetarian, vegan and non-vegetarian cooking. Search by dish name, cuisine or ingredient, then save the recipes you want to make again.</p>
+ <p style="max-width:700px;color:#788078;font-size:11px;line-height:1.8">Recipe availability depends on the public catalogue and the dishes included in our built-in collection. Always check ingredient labels and preparation details for allergies and dietary requirements.</p>
+</section>
+</main>
+<footer class="footer"><strong>rasavelle.</strong><p>Made with ♡ for curious cooks and happy eaters.</p></footer>
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="close" id="closeModal" aria-label="Close">×</button><img id="modalImg" alt=""><div class="modal-content"><div class="eyebrow" id="modalCategory"></div><h2 id="modalTitle"></h2><p id="modalDesc"></p><div class="modal-columns"><div><h3>What you'll need</h3><ul id="ingredients"></ul></div><div><h3>Let's make it</h3><ol id="steps"></ol></div></div></div></div></div>
+<div class="toast" id="toast"></div>
+
+
+
+
+  <script src="assets/js/rasavelle.js" defer></script>
+</body></html>
