@@ -10,26 +10,6 @@ A recipe discovery and cooking companion website. Browse recipes, search for dis
 - Casual language and common shorthand support
 - Responsive layout for desktop and mobile
 
-## Run locally
-
-This is a static website. Open `index.html` in a modern browser.
-
-For a local development server, run:
-
-```bash
-python -m http.server 8000
-```
-
-Then visit <http://localhost:8000>.
-
-## Deploy with GitHub Pages
-
-1. Create a new GitHub repository.
-2. Upload the files in this project (make sure `index.html` is at the repository root).
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select the `main` branch and `/ (root)`, then save.
-6. Wait for GitHub Pages to publish the site.
 
 ## License
 
