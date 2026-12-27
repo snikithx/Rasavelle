@@ -2,12 +2,6 @@
 
 Rasavelle is a recipe discovery and cooking companion website. It includes recipe browsing and search, recipe details, ingredients and cooking steps, plus a conversational cooking assistant.
 
-## Notes
-
-- Most recipe images are embedded as data URIs in `assets/js/rasavelle.js`, so the current site does not require a separate image download directory.
-- `migration/` is reserved for future database/data migrations. No backend database migration scripts existed in the supplied static site.
-- Google Fonts and one external Unsplash image are referenced remotely.
-- Review rights for third-party recipe data, images, fonts and other external resources before redistribution.
 
 ## License
 
