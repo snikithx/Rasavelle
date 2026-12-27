@@ -46,7 +46,7 @@
     <a href="#ai-assistant" data-route="ai-assistant">AI assistant</a>
     <a href="#about" data-route="about">About</a>
     <a href="https://mail.google.com/mail/?view=cm&fs=1&to=snikitha073%40gmail.com&su=Rasavelle%20Suggestion" target="_blank" rel="noopener noreferrer" class="contact-link" data-mobile-gmail="1">Suggestion box</a>
-  </nav><a class="mobile-suggestion-link" href="mailto:snikitha073@gmail.com?subject=Rasavelle%20Suggestion" data-mobile-gmail="1" aria-label="Send a suggestion by email">✉ Suggestion</a><button class="saved" id="savedBtn">♡ Saved recipes <span id="savedCount">0</span></button>
+  </nav><button class="saved" id="savedBtn">♡ Saved recipes <span id="savedCount">0</span></button>
 </header>
 <main>
 <section class="hero portal-page" id="home">
@@ -109,14 +109,11 @@
 </section>
 
 <section class="section portal-page cook-portal" id="cook-portal" style="display:none">
- <button class="mobile-sidekick-launcher" id="mobileSidekickLauncher" type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <img class="sidekick-avatar" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true"><span class="sidekick-spark" aria-hidden="true">✦</span>
- </button>
  <div class="mobile-sidekick-backdrop" id="mobileSidekickBackdrop" aria-hidden="true"></div>
 
  <div class="cook-head">
   <div><div class="eyebrow">Your guided cooking session</div><h2 id="cookTitle">Let's cook</h2><p class="sub" id="cookIntro"></p></div>
-  <div class="cook-head-actions"><button class="chip" id="cookAskAi" type="button">✦ Open AI assistant</button></div>
+  <div class="cook-head-actions"><button class="chip" id="cookAskAi" type="button" onclick="window.openMobileCookingSidekick && window.openMobileCookingSidekick(event)">✦ Open AI assistant</button></div>
  </div>
  <div class="cook-layout">
   <div class="cook-main">
@@ -138,7 +135,7 @@
     <div class="recipe-info-block"><strong>Variations</strong><ul id="recipeVariations"></ul></div>
     <div class="recipe-info-block"><strong>Nutrition per serving</strong><div id="recipeNutrition" class="nutrition-grid"></div><small class="nutrition-note">Nutrition values are estimates and can vary with ingredients, brands and portion sizes.</small></div>
    </section>
-   <div class="assistant-heading"><img class="sidekick-heading-icon" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true"><div><strong>Cooking sidekick</strong><small>Ask while you cook</small></div><button type="button" class="mobile-sidekick-close" id="mobileSidekickClose" aria-label="Close cooking sidekick">×</button><button type="button" class="chat-reset" data-reset-chat="inlineChatLog">Reset chat</button></div>
+   <div class="assistant-heading"><img class="sidekick-heading-icon" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true"><div><strong>Cooking sidekick</strong><small>Ask while you cook</small></div><button type="button" class="mobile-sidekick-close" id="mobileSidekickClose" aria-label="Close cooking sidekick" onclick="window.closeMobileCookingSidekick && window.closeMobileCookingSidekick(event)">×</button><button type="button" class="chat-reset" data-reset-chat="inlineChatLog">Reset chat</button></div>
    <p class="assistant-hint">Need a substitution, timing tip or help understanding a step? Ask here without leaving your cooking guide.</p>
    <div class="chat-suggestions"><button type="button" data-chat-prompt="Can I substitute an ingredient?">Ingredient swap</button><button type="button" data-chat-prompt="How do I know it is cooked?">Doneness</button><button type="button" data-chat-prompt="It is too spicy. How can I fix it?">Too spicy</button></div><div class="chat-log" id="inlineChatLog"><div class="chat-bubble bot">Hi! I'm here to help with this recipe. What would you like to know?</div></div>
    <form class="chat-form" id="inlineChatForm"><input id="inlineChatInput" autocomplete="off" placeholder="Ask about this recipe..." aria-label="Ask a recipe question"><button type="submit">Send</button></form>
@@ -187,6 +184,14 @@
  <p style="max-width:700px;color:#788078;font-size:11px;line-height:1.8">Recipe availability depends on the public catalogue and the dishes included in our built-in collection. Always check ingredient labels and preparation details for allergies and dietary requirements. AI-assisted suggestions, where available, are for inspiration and should be checked before cooking; ingredient, allergy and food-safety decisions remain the user's responsibility.</p>
 </section>
 </main>
+<button class="mobile-sidekick-launcher" id="mobileSidekickLauncher" type="button"
+ aria-label="Open cooking sidekick" aria-expanded="false"
+ onclick="window.openMobileCookingSidekick && window.openMobileCookingSidekick(event)">
+ <img class="sidekick-avatar" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true">
+ <span class="sidekick-spark" aria-hidden="true">✦</span>
+</button>
+<div class="mobile-sidekick-backdrop" id="mobileSidekickBackdrop" aria-hidden="true"
+ onclick="window.closeMobileCookingSidekick && window.closeMobileCookingSidekick(event)"></div>
 
 <section class="section portal-page feature-portal" id="weekly-planner" style="display:none">
   <div class="eyebrow">Plan a delicious week</div><h2>Weekly meal planner</h2>

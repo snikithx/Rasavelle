@@ -1123,82 +1123,59 @@ if(restoredPortal==='discover' && document.getElementById('search').value.trim()
 
 
 
-/* Mobile cooking sidekick: both mobile shortcuts open the same inline chat panel. */
+
+
+/* Global mobile cooking sidekick controller; direct onclick hooks avoid delegated tap failures. */
 (function(){
   const mobile=()=>window.matchMedia('(max-width:760px)').matches;
-  const portal=document.getElementById('cook-portal');
-  const panel=portal && portal.querySelector('.inline-assistant');
-  const launcher=document.getElementById('mobileSidekickLauncher');
-  const backdrop=document.getElementById('mobileSidekickBackdrop');
-  const closeButton=document.getElementById('mobileSidekickClose');
-
-  function openDrawer(){
-    if(!mobile()||!portal||!panel)return;
-    // Ensure the cooking portal is the active page before showing its sidekick.
+  function panel(){return document.querySelector('#cook-portal .inline-assistant');}
+  function open(event){
+    if(event){event.preventDefault();event.stopPropagation();}
+    if(!mobile())return;
+    const p=panel(), portal=document.getElementById('cook-portal');
+    if(!p||!portal)return;
     if(portal.hidden || getComputedStyle(portal).display==='none'){
       if(typeof window.showPortal==='function')window.showPortal('cook-portal');
     }
-    panel.classList.add('mobile-sidekick-open');
-    panel.style.setProperty('display','flex','important');
-    panel.style.setProperty('visibility','visible','important');
-    panel.style.setProperty('opacity','1','important');
-    panel.style.setProperty('pointer-events','auto','important');
-    if(backdrop){
-      backdrop.classList.add('is-visible');
-      backdrop.style.setProperty('display','block','important');
-      backdrop.style.setProperty('visibility','visible','important');
-      backdrop.setAttribute('aria-hidden','false');
-    }
-    if(launcher){
-      launcher.classList.add('is-hidden');
-      launcher.setAttribute('aria-expanded','true');
-    }
+    p.classList.add('mobile-sidekick-open');
+    p.style.cssText += ';display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;';
+    const shade=document.getElementById('mobileSidekickBackdrop');
+    if(shade){shade.classList.add('is-visible');shade.style.cssText += ';display:block!important;visibility:visible!important;pointer-events:auto!important;';shade.setAttribute('aria-hidden','false');}
+    const btn=document.getElementById('mobileSidekickLauncher');
+    if(btn){btn.classList.add('is-hidden');btn.setAttribute('aria-expanded','true');}
     document.body.classList.add('sidekick-drawer-open');
-    window.setTimeout(function(){
-      const input=document.getElementById('inlineChatInput');
-      if(input)input.focus({preventScroll:true});
-    },120);
+    setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),150);
   }
-
-  function closeDrawer(){
-    if(!panel)return;
-    panel.classList.remove('mobile-sidekick-open');
-    ['display','visibility','opacity','pointer-events'].forEach(p=>panel.style.removeProperty(p));
-    if(backdrop){
-      backdrop.classList.remove('is-visible');
-      ['display','visibility'].forEach(p=>backdrop.style.removeProperty(p));
-      backdrop.setAttribute('aria-hidden','true');
-    }
-    if(launcher){
-      launcher.classList.remove('is-hidden');
-      launcher.setAttribute('aria-expanded','false');
-    }
+  function close(event){
+    if(event){event.preventDefault();event.stopPropagation();}
+    const p=panel(), shade=document.getElementById('mobileSidekickBackdrop');
+    if(p){p.classList.remove('mobile-sidekick-open');p.style.removeProperty('display');p.style.removeProperty('visibility');p.style.removeProperty('opacity');p.style.removeProperty('pointer-events');}
+    if(shade){shade.classList.remove('is-visible');shade.style.removeProperty('display');shade.style.removeProperty('visibility');shade.setAttribute('aria-hidden','true');}
+    const btn=document.getElementById('mobileSidekickLauncher');
+    if(btn){btn.classList.remove('is-hidden');btn.setAttribute('aria-expanded','false');}
     document.body.classList.remove('sidekick-drawer-open');
   }
-
-  // Capture before app-level click listeners. The header shortcut and floating icon
-  // deliberately open the same "Cooking sidekick" UI shown in the supplied reference.
-  document.addEventListener('click',function(e){
-    const launch=e.target.closest('#mobileSidekickLauncher, #cookAskAi');
-    const close=e.target.closest('#mobileSidekickClose, #mobileSidekickBackdrop');
-    if(!mobile())return;
-    if(launch){
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      openDrawer();
-      return;
-    }
-    if(close){
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      closeDrawer();
-    }
-  },true);
-
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&panel&&panel.classList.contains('mobile-sidekick-open'))closeDrawer();
+  window.openMobileCookingSidekick=open;
+  window.closeMobileCookingSidekick=close;
+  const launcher=document.getElementById('mobileSidekickLauncher');
+  const cookPortal=document.getElementById('cook-portal');
+  function syncLauncher(){
+    if(!launcher||!cookPortal)return;
+    const active=!cookPortal.hidden && getComputedStyle(cookPortal).display!=='none';
+    launcher.classList.toggle('is-active',active&&mobile());
+    if(!active)close();
+  }
+  if(cookPortal){
+    new MutationObserver(syncLauncher).observe(cookPortal,{attributes:true,attributeFilter:['hidden','style']});
+    syncLauncher();
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel()?.classList.contains('mobile-sidekick-open'))close();});
+  window.addEventListener('resize',()=>{if(!mobile())close();});
+  // On mobile, the recipe page button opens the exact same drawer.
+  document.addEventListener('DOMContentLoaded',()=>{
+    const ai=document.getElementById('cookAskAi');
+    if(ai)ai.addEventListener('click',open);
+    const closeBtn=document.getElementById('mobileSidekickClose');
+    if(closeBtn)closeBtn.addEventListener('click',close);
   });
-  window.addEventListener('resize',function(){if(!mobile())closeDrawer();});
 })();

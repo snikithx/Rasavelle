@@ -1970,3 +1970,36 @@ body > * { position:relative; z-index:1; }
   .cook-portal .inline-assistant.mobile-sidekick-open .text-link{flex:0 0 auto!important}
   .cook-portal .mobile-sidekick-launcher{touch-action:manipulation;pointer-events:auto!important}
 }
+
+/* Mobile final layout fixes: launcher is a body-level control, and header scrolls normally. */
+.mobile-sidekick-launcher,.mobile-sidekick-backdrop{display:none}
+@media(max-width:760px){
+  /* Do not keep a multi-row sticky header over the page content while scrolling. */
+  .topbar{
+    position:relative!important;top:auto!important;z-index:20!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+  }
+  .mobile-sidekick-launcher.is-active{
+    display:flex!important;position:fixed!important;right:16px!important;bottom:18px!important;
+    z-index:10030!important;width:62px!important;height:62px!important;
+    border:0!important;border-radius:50%!important;padding:4px!important;
+    align-items:center!important;justify-content:center!important;
+    background:#e5eadf!important;box-shadow:0 5px 20px rgba(24,48,31,.2)!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+  }
+  .mobile-sidekick-launcher.is-hidden{display:none!important}
+  .mobile-sidekick-launcher .sidekick-avatar{display:block!important;width:52px!important;height:52px!important;border-radius:50%!important;object-fit:cover!important}
+  .mobile-sidekick-backdrop.is-visible{
+    display:block!important;position:fixed!important;inset:0!important;z-index:10028!important;
+    background:rgba(25,35,27,.28)!important;pointer-events:auto!important;
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    max-height:100dvh!important;z-index:10040!important;overflow:hidden!important;
+    background:#fffefa!important;padding:18px 13px 14px!important;
+    flex-direction:column!important;gap:12px!important;
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-log{flex:1 1 auto!important;min-height:120px!important;height:auto!important;overflow-y:auto!important}
+  .mobile-suggestion-link{display:none!important}
+}
