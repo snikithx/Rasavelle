@@ -2003,3 +2003,129 @@ body > * { position:relative; z-index:1; }
   .cook-portal .inline-assistant.mobile-sidekick-open .chat-log{flex:1 1 auto!important;min-height:120px!important;height:auto!important;overflow-y:auto!important}
   .mobile-suggestion-link{display:none!important}
 }
+
+@media(max-width:760px){
+  .mobile-sidekick-launcher{display:none!important}
+  .mobile-sidekick-launcher.is-active{display:flex!important}
+  .mobile-sidekick-launcher.is-active.is-hidden{display:none!important}
+  #cook-portal .inline-assistant{display:none!important}
+  #cook-portal .inline-assistant.mobile-sidekick-open{
+    display:flex!important;position:fixed!important;inset:0!important;
+    width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+    min-height:0!important;z-index:10040!important;visibility:visible!important;
+    opacity:1!important;pointer-events:auto!important;overflow:hidden!important;
+    flex-direction:column!important;background:#fffefa!important;
+    padding:18px 13px 14px!important;gap:12px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .assistant-heading,
+  #cook-portal .inline-assistant.mobile-sidekick-open .assistant-hint,
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-suggestions,
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-form,
+  #cook-portal .inline-assistant.mobile-sidekick-open .text-link{display:flex!important;visibility:visible!important}
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-log{
+    display:flex!important;flex:1 1 auto!important;min-height:100px!important;
+    height:auto!important;max-height:none!important;overflow-y:auto!important;
+  }
+  #cook-portal #mobileSidekickBackdrop.is-visible{
+    display:block!important;visibility:visible!important;position:fixed!important;
+    inset:0!important;z-index:10030!important;pointer-events:auto!important;
+    background:rgba(25,35,27,.28)!important;
+  }
+}
+
+/* One-time welcome refresh prompt */
+.site-refresh-prompt[hidden]{display:none!important}
+.site-refresh-prompt{
+  display:flex;position:fixed;inset:0;z-index:30000;
+  align-items:center;justify-content:center;padding:22px;
+  background:rgba(22,31,24,.58);backdrop-filter:blur(5px);
+}
+.site-refresh-card{
+  width:min(100%,420px);padding:28px 24px 22px;border-radius:22px;
+  border:1px solid #e7e5da;background:#fffefa;text-align:center;
+  box-shadow:0 24px 80px rgba(0,0,0,.24);
+}
+.site-refresh-mark{width:42px;height:42px;margin:0 auto 12px;display:grid;place-items:center;
+  border-radius:50%;background:#edf1e8;color:#637b61;font-size:22px}
+.site-refresh-card h2{margin:8px 0 10px;color:#29382d;font:600 27px/1.16 'Playfair Display',serif}
+.site-refresh-card>p:not(.eyebrow){margin:0;color:#687368;font-size:14px;line-height:1.65}
+.site-refresh-actions{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.site-refresh-actions button{min-height:42px;padding:0 17px;border-radius:24px;font-size:13px;cursor:pointer}
+.site-refresh-later{border:1px solid #d8ded3;background:#fffefa;color:#526b55}
+.site-refresh-now{border:1px solid #526b55;background:#526b55;color:#fff}
+@media(max-width:420px){
+ .site-refresh-card{padding:25px 19px 20px}
+ .site-refresh-card h2{font-size:24px}
+ .site-refresh-actions button{padding:0 14px}
+}
+
+/* Mobile Cooking Sidekick: compact half-page sheet, not full-screen. */
+@media(max-width:760px){
+  #cook-portal .inline-assistant.mobile-sidekick-open{
+    display:flex!important;
+    position:fixed!important;
+    left:12px!important;right:12px!important;
+    top:auto!important;bottom:12px!important;
+    width:auto!important;
+    height: min(68dvh, 560px)!important;
+    max-height:68dvh!important;min-height:340px!important;
+    z-index:10040!important;
+    padding:16px 14px 12px!important;
+    border:1px solid #e7e5da!important;
+    border-radius:22px!important;
+    background:#fffefa!important;
+    box-shadow:0 18px 55px rgba(24,35,27,.22)!important;
+    overflow:hidden!important;
+    flex-direction:column!important;
+    gap:9px!important;
+    box-sizing:border-box!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .assistant-heading{
+    flex:0 0 auto!important;min-height:42px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .assistant-hint{
+    display:block!important;flex:0 0 auto!important;
+    font-size:12px!important;line-height:1.4!important;
+    margin:0!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-suggestions{
+    display:flex!important;flex:0 0 auto!important;
+    flex-wrap:wrap!important;gap:6px!important;margin:0!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-suggestions button{
+    font-size:11px!important;padding:7px 10px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-log{
+    display:flex!important;flex:1 1 auto!important;
+    min-height:70px!important;height:auto!important;max-height:none!important;
+    overflow-y:auto!important;padding:12px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-form{
+    display:flex!important;flex:0 0 auto!important;
+    min-height:46px!important;gap:8px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-form input{
+    display:block!important;flex:1 1 auto!important;min-width:0!important;
+    width:0!important;height:46px!important;min-height:46px!important;
+    font-size:13px!important;padding:0 13px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .chat-form button{
+    display:inline-flex!important;min-height:46px!important;height:46px!important;
+    padding:0 16px!important;
+  }
+  #cook-portal .inline-assistant.mobile-sidekick-open .text-link{
+    display:block!important;flex:0 0 auto!important;font-size:12px!important;
+    padding:0!important;
+  }
+  #cook-portal #mobileSidekickBackdrop.is-visible{
+    position:fixed!important;inset:0!important;z-index:10030!important;
+    background:rgba(25,35,27,.24)!important;
+  }
+}
+@media(max-width:380px){
+  #cook-portal .inline-assistant.mobile-sidekick-open{
+    left:8px!important;right:8px!important;bottom:8px!important;
+    height:min(72dvh,540px)!important;max-height:72dvh!important;
+    min-height:320px!important;padding:13px 11px 10px!important;
+  }
+}

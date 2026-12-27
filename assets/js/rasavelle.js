@@ -1031,7 +1031,12 @@ function refreshAiRecipeOptions(){
  else select.value='';
  select.disabled=false;
 }
-document.getElementById('cookAskAi').addEventListener('click',()=>{
+document.getElementById('cookAskAi').addEventListener('click',(event)=>{
+ if(window.matchMedia('(max-width:760px)').matches){
+  event.preventDefault();
+  window.openMobileCookingSidekick?.(event);
+  return;
+ }
  refreshAiRecipeOptions();
  if(activeCookingRecipe)document.getElementById('aiRecipeSelect').value=activeCookingRecipe.id;
  showPortal('ai-assistant');
@@ -1125,57 +1130,78 @@ if(restoredPortal==='discover' && document.getElementById('search').value.trim()
 
 
 
-/* Global mobile cooking sidekick controller; direct onclick hooks avoid delegated tap failures. */
+
+
+/* Mobile cooking sidekick: shown only during a View Recipe cooking session. */
 (function(){
-  const mobile=()=>window.matchMedia('(max-width:760px)').matches;
-  function panel(){return document.querySelector('#cook-portal .inline-assistant');}
-  function open(event){
-    if(event){event.preventDefault();event.stopPropagation();}
-    if(!mobile())return;
-    const p=panel(), portal=document.getElementById('cook-portal');
-    if(!p||!portal)return;
-    if(portal.hidden || getComputedStyle(portal).display==='none'){
-      if(typeof window.showPortal==='function')window.showPortal('cook-portal');
-    }
-    p.classList.add('mobile-sidekick-open');
-    p.style.cssText += ';display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;';
-    const shade=document.getElementById('mobileSidekickBackdrop');
-    if(shade){shade.classList.add('is-visible');shade.style.cssText += ';display:block!important;visibility:visible!important;pointer-events:auto!important;';shade.setAttribute('aria-hidden','false');}
-    const btn=document.getElementById('mobileSidekickLauncher');
-    if(btn){btn.classList.add('is-hidden');btn.setAttribute('aria-expanded','true');}
-    document.body.classList.add('sidekick-drawer-open');
-    setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),150);
+ const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+ const cook=document.getElementById('cook-portal');
+ const panel=()=>cook?.querySelector('.inline-assistant');
+ const launcher=document.getElementById('mobileSidekickLauncher');
+ const backdrop=()=>cook?.querySelector('#mobileSidekickBackdrop');
+
+ function syncLauncher(){
+  if(!launcher||!cook)return;
+  const inRecipe=!cook.hidden && getComputedStyle(cook).display!=='none';
+  launcher.classList.toggle('is-active',Boolean(inRecipe&&isMobile()));
+  if(!inRecipe)close();
+ }
+ function open(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  if(!isMobile()||!cook)return;
+  const p=panel();
+  if(!p)return;
+  const inRecipe=!cook.hidden && getComputedStyle(cook).display!=='none';
+  if(!inRecipe)return; // Never show the cooking sidekick outside View Recipe.
+  p.classList.add('mobile-sidekick-open');
+  p.style.setProperty('display','flex','important');
+  p.style.setProperty('visibility','visible','important');
+  p.style.setProperty('opacity','1','important');
+  p.style.setProperty('pointer-events','auto','important');
+  const shade=backdrop();
+  if(shade){
+   shade.classList.add('is-visible');
+   shade.style.setProperty('display','block','important');
+   shade.style.setProperty('visibility','visible','important');
+   shade.setAttribute('aria-hidden','false');
   }
-  function close(event){
-    if(event){event.preventDefault();event.stopPropagation();}
-    const p=panel(), shade=document.getElementById('mobileSidekickBackdrop');
-    if(p){p.classList.remove('mobile-sidekick-open');p.style.removeProperty('display');p.style.removeProperty('visibility');p.style.removeProperty('opacity');p.style.removeProperty('pointer-events');}
-    if(shade){shade.classList.remove('is-visible');shade.style.removeProperty('display');shade.style.removeProperty('visibility');shade.setAttribute('aria-hidden','true');}
-    const btn=document.getElementById('mobileSidekickLauncher');
-    if(btn){btn.classList.remove('is-hidden');btn.setAttribute('aria-expanded','false');}
-    document.body.classList.remove('sidekick-drawer-open');
+  launcher?.classList.add('is-hidden');
+  launcher?.setAttribute('aria-expanded','true');
+  document.body.classList.add('sidekick-drawer-open');
+  setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),160);
+ }
+ function close(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  const p=panel(), shade=backdrop();
+  if(p){
+   p.classList.remove('mobile-sidekick-open');
+   ['display','visibility','opacity','pointer-events'].forEach(x=>p.style.removeProperty(x));
   }
-  window.openMobileCookingSidekick=open;
-  window.closeMobileCookingSidekick=close;
-  const launcher=document.getElementById('mobileSidekickLauncher');
-  const cookPortal=document.getElementById('cook-portal');
-  function syncLauncher(){
-    if(!launcher||!cookPortal)return;
-    const active=!cookPortal.hidden && getComputedStyle(cookPortal).display!=='none';
-    launcher.classList.toggle('is-active',active&&mobile());
-    if(!active)close();
+  if(shade){
+   shade.classList.remove('is-visible');
+   ['display','visibility'].forEach(x=>shade.style.removeProperty(x));
+   shade.setAttribute('aria-hidden','true');
   }
-  if(cookPortal){
-    new MutationObserver(syncLauncher).observe(cookPortal,{attributes:true,attributeFilter:['hidden','style']});
-    syncLauncher();
-  }
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel()?.classList.contains('mobile-sidekick-open'))close();});
-  window.addEventListener('resize',()=>{if(!mobile())close();});
-  // On mobile, the recipe page button opens the exact same drawer.
-  document.addEventListener('DOMContentLoaded',()=>{
-    const ai=document.getElementById('cookAskAi');
-    if(ai)ai.addEventListener('click',open);
-    const closeBtn=document.getElementById('mobileSidekickClose');
-    if(closeBtn)closeBtn.addEventListener('click',close);
-  });
+  launcher?.classList.remove('is-hidden');
+  launcher?.setAttribute('aria-expanded','false');
+  document.body.classList.remove('sidekick-drawer-open');
+  syncLauncherVisibilityOnly();
+ }
+ function syncLauncherVisibilityOnly(){
+  if(!launcher||!cook)return;
+  const inRecipe=!cook.hidden && getComputedStyle(cook).display!=='none';
+  launcher.classList.toggle('is-active',Boolean(inRecipe&&isMobile()));
+ }
+ window.openMobileCookingSidekick=open;
+ window.closeMobileCookingSidekick=close;
+ launcher?.addEventListener('click',open);
+ cook?.querySelector('#cookAskAi')?.addEventListener('click',open);
+ cook?.querySelector('#mobileSidekickClose')?.addEventListener('click',close);
+ backdrop()?.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel()?.classList.contains('mobile-sidekick-open'))close();});
+ window.addEventListener('resize',()=>{if(!isMobile())close();else syncLauncher();});
+ if(cook){
+  new MutationObserver(syncLauncher).observe(cook,{attributes:true,attributeFilter:['hidden','style']});
+  syncLauncher();
+ }
 })();

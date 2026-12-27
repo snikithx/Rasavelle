@@ -29,6 +29,40 @@
   <link rel="stylesheet" href="assets/css/rasavelle.css">
 </head>
 <body>
+<div class="site-refresh-prompt" id="siteRefreshPrompt" role="dialog" aria-modal="true" aria-labelledby="siteRefreshTitle" hidden>
+  <div class="site-refresh-card">
+    <div class="site-refresh-mark">✦</div>
+    <p class="eyebrow">Welcome to Rasavelle</p>
+    <h2 id="siteRefreshTitle">A quick refresh for the best view</h2>
+    <p>Please refresh the website once to get the best viewing experience and see the latest updates.</p>
+    <div class="site-refresh-actions">
+      <button type="button" class="site-refresh-later" id="siteRefreshLater">Continue</button>
+      <button type="button" class="site-refresh-now" id="siteRefreshNow">Refresh website</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const prompt=document.getElementById('siteRefreshPrompt');
+  if(!prompt)return;
+  let seen=false;
+  try{seen=localStorage.getItem('rasavelle-refresh-prompt-seen')==='1'}catch(e){}
+  if(seen)return;
+  prompt.hidden=false;
+  const close=()=>{
+    prompt.hidden=true;
+    try{localStorage.setItem('rasavelle-refresh-prompt-seen','1')}catch(e){}
+  };
+  document.getElementById('siteRefreshLater')?.addEventListener('click',close);
+  document.getElementById('siteRefreshNow')?.addEventListener('click',()=>{
+    try{localStorage.setItem('rasavelle-refresh-prompt-seen','1')}catch(e){}
+    window.location.reload();
+  });
+  prompt.addEventListener('click',e=>{if(e.target===prompt)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!prompt.hidden)close()});
+})();
+</script>
+
 <header class="topbar">
   <button class="back-btn" id="backBtn" type="button" aria-label="Go back">← Back</button><a class="brand" href="#home" id="brandHome" aria-label="Rasavelle home">rasavelle<span>.</span></a>
   <nav class="nav" aria-label="Main navigation">
@@ -190,8 +224,7 @@
  <img class="sidekick-avatar" src="assets/images/rasavelle-sidekick-avatar.svg" alt="" aria-hidden="true">
  <span class="sidekick-spark" aria-hidden="true">✦</span>
 </button>
-<div class="mobile-sidekick-backdrop" id="mobileSidekickBackdrop" aria-hidden="true"
- onclick="window.closeMobileCookingSidekick && window.closeMobileCookingSidekick(event)"></div>
+
 
 <section class="section portal-page feature-portal" id="weekly-planner" style="display:none">
   <div class="eyebrow">Plan a delicious week</div><h2>Weekly meal planner</h2>
