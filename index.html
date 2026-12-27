@@ -71,6 +71,7 @@
     <details class="nav-menu"><summary>My kitchen <span aria-hidden="true">⌄</span></summary><div class="nav-dropdown">
       <a href="#my-cookbook" data-route="my-cookbook">Personal recipe journal</a>
       <a href="#cook-with-what-you-have" data-route="cook-with-what-you-have">Use my ingredients</a>
+      <a href="#kitchen-intelligence" data-route="kitchen-intelligence">Kitchen intelligence</a>
       <a href="#profile" data-route="profile">My profile</a>
     </div></details>
     <details class="nav-menu"><summary>Explore <span aria-hidden="true">⌄</span></summary><div class="nav-dropdown">
@@ -277,6 +278,61 @@
   </div>
 </section>
 
+
+<section class="section portal-page kitchen-intelligence-portal" id="kitchen-intelligence" style="display:none">
+  <div class="eyebrow">Your kitchen, understood</div><h2>Kitchen intelligence</h2>
+  <p class="sub feature-intro">Keep your pantry, leftover ideas and family meal preferences connected. Your entries are saved on this device.</p>
+  <div class="ki-tabs" role="tablist" aria-label="Kitchen intelligence tools">
+    <button class="ki-tab is-active" type="button" role="tab" aria-selected="true" data-ki-tab="pantry">Indian pantry</button>
+    <button class="ki-tab" type="button" role="tab" aria-selected="false" data-ki-tab="leftovers">Rescue my leftovers</button>
+    <button class="ki-tab" type="button" role="tab" aria-selected="false" data-ki-tab="family">Family meal intelligence</button>
+  </div>
+  <section class="ki-panel" data-ki-panel="pantry">
+    <div class="ki-intro-row"><div><h3>Intelligent Indian pantry</h3><p class="sub">Track what you have, how much is left and what should be used first.</p></div><span class="ki-count" id="kiPantryCount">0 ingredients</span></div>
+    <form id="kiPantryForm" class="ki-form-grid">
+      <label>Ingredient<input id="kiIngredient" list="kiIngredientList" required maxlength="70" placeholder="e.g. tomatoes"></label>
+      <datalist id="kiIngredientList"><option value="Tomatoes"><option value="Onions"><option value="Potatoes"><option value="Rice"><option value="Toor dal"><option value="Curd"><option value="Eggs"><option value="Spinach"><option value="Chicken"><option value="Fish"><option value="Green chillies"><option value="Coriander leaves"></datalist>
+      <label>Category<select id="kiCategory"><option>Vegetables</option><option>Fruits</option><option>Rice and grains</option><option>Pulses and lentils</option><option>Dairy</option><option>Meat and seafood</option><option>Spices and condiments</option><option>Oils</option><option>Other groceries</option></select></label>
+      <label>Quantity<input id="kiQuantity" required maxlength="30" placeholder="e.g. 500"></label>
+      <label>Unit<select id="kiUnit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>pieces</option><option>cups</option><option>packets</option><option>bunches</option></select></label>
+      <label>Purchase date<input id="kiPurchased" type="date"></label><label>Expiry date<input id="kiExpiry" type="date"></label>
+      <button class="primary-btn" type="submit">Add to pantry</button>
+    </form>
+    <div class="ki-pantry-toolbar"><input id="kiPantrySearch" type="search" placeholder="Search your pantry..." aria-label="Search pantry"><select id="kiPantryFilter" aria-label="Filter pantry"><option value="All">All categories</option><option>Vegetables</option><option>Fruits</option><option>Rice and grains</option><option>Pulses and lentils</option><option>Dairy</option><option>Meat and seafood</option><option>Spices and condiments</option><option>Oils</option><option>Other groceries</option></select></div>
+    <div id="kiPantryList" class="ki-pantry-list"></div>
+    <div class="ki-match-heading"><h3>What can you cook?</h3><p class="sub">Suggestions are matched against recipe ingredients in this website's catalogue.</p></div><div id="kiSmartMatches" class="ki-smart-matches"></div>
+  </section>
+  <section class="ki-panel" data-ki-panel="leftovers" hidden>
+    <h3>Rescue my leftovers</h3><p class="sub">Tell Rasavelle what is left and how it was stored. Food-safety checks come before recipe ideas.</p>
+    <form id="kiLeftoverForm" class="ki-form-grid">
+      <label>Leftover cooked food<input id="kiCookedFood" placeholder="e.g. cooked rice"></label><label>Unused raw ingredients<input id="kiRawFood" placeholder="e.g. potatoes, onions, curd"></label>
+      <label>How long has cooked food been stored?<select id="kiStorageAge"><option value="">Choose storage duration</option><option value="fresh">Less than 2 hours</option><option value="2to4">2–4 hours</option><option value="over4">More than 4 hours</option><option value="fridge1">Refrigerated, up to 1 day</option><option value="fridge3">Refrigerated, 2–3 days</option><option value="fridge4">Refrigerated, 4 days</option><option value="fridgeold">More than 4 days in fridge</option><option value="unknown">I am not sure</option></select></label>
+      <label>Storage condition<select id="kiStorage"><option value="">Choose storage condition</option><option value="room">Room temperature</option><option value="fridge">Refrigerated promptly</option><option value="hot">Kept hot above 60°C</option><option value="unknown">Not sure</option></select></label>
+      <label>Quantity (optional)<input id="kiLeftoverQty" placeholder="e.g. 2 cups"></label><button class="primary-btn" type="submit">Find safe ways to use these</button>
+    </form>
+    <div class="ki-safety-note"><strong>Food-safety reminder</strong><p>When cooked food has been at room temperature for over 2 hours (or over 1 hour in very hot conditions above 32°C), or storage history is uncertain, the safer choice is to discard it. Refrigerated leftovers are generally best used within 3–4 days. Reheating does not make spoiled or mishandled food safe.</p></div>
+    <div id="kiLeftoverResults" aria-live="polite"></div>
+  </section>
+  <section class="ki-panel" data-ki-panel="family" hidden>
+    <h3>Personal family meal intelligence</h3><p class="sub">Set household preferences once. Rasavelle uses them when creating a practical seven-day plan.</p>
+    <form id="kiFamilyForm" class="ki-form-grid">
+      <label>Family members<input id="kiFamilySize" type="number" min="1" max="20" value="4" required></label>
+      <label>Diet preference<select id="kiFamilyDiet"><option>Mixed</option><option>Vegetarian</option><option>Vegan</option><option>Non-vegetarian</option></select></label>
+      <label>Spice preference<select id="kiSpice"><option>Mild</option><option selected>Medium</option><option>Spicy</option></select></label>
+      <label>Daily food budget (₹)<input id="kiBudget" type="number" min="0" step="10" placeholder="e.g. 500"></label>
+      <label>Available cooking time<select id="kiCookTime"><option value="20">Under 20 minutes</option><option value="40" selected>Under 40 minutes</option><option value="60">Under 60 minutes</option><option value="120">Flexible</option></select></label>
+      <label>Favourite cuisines<input id="kiCuisines" placeholder="e.g. Andhra, Telangana, Tamil"></label>
+      <label>Disliked ingredients<input id="kiDislikes" placeholder="Comma-separated"></label><label>Allergies / restrictions<input id="kiAllergies" placeholder="Enter only what applies"></label>
+      <label class="ki-wide">Preferred meal types<input id="kiMealTypes" value="Breakfast, Lunch, Snacks, Dinner"></label>
+      <label class="ki-consent ki-wide"><input id="kiPersonalise" type="checkbox"> Save these preferences on this device and use them for personalisation.</label>
+      <button class="primary-btn" type="submit">Save family preferences</button><button class="chip" id="kiClearFamily" type="button">Clear preferences</button>
+    </form>
+    <div class="ki-plan-actions"><button class="primary-btn" id="kiGenerateFamilyPlan" type="button">Generate a 7-day family plan</button><button class="chip" id="kiAddPlanToPlanner" type="button">Open weekly planner</button></div>
+    <div id="kiFamilyPlan" class="ki-family-plan" aria-live="polite"></div>
+    <p class="ki-privacy-note">Preferences stay in this browser. Rasavelle does not infer allergies. Review every ingredient and label before serving.</p>
+  </section>
+</section>
+
 <footer class="footer"><strong>rasavelle.</strong><p>Made with ♡ for curious cooks and happy eaters.</p></footer>
 <div class="modal-bg" id="modalBg"><div class="modal"><button class="close" id="closeModal" aria-label="Close">×</button><img id="modalImg" alt=""><div class="modal-content"><div class="eyebrow" id="modalCategory"></div><h2 id="modalTitle"></h2><p id="modalDesc"></p><div class="modal-columns"><div><h3>What you'll need</h3><ul id="ingredients"></ul></div><div><h3>Let's make it</h3><ol id="steps"></ol></div></div></div></div></div>
 <div class="toast" id="toast"></div>
@@ -294,7 +350,7 @@
       if (sameTab) {
         var state = JSON.parse(localStorage.getItem('rasavelle_app_state') || '{}');
         var remembered = localStorage.getItem('rasavelle-active-portal');
-        var valid = ['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','explore-world','profile','personal-recipe-detail'];
+        var valid = ['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','kitchen-intelligence','explore-world','profile','personal-recipe-detail'];
         if (valid.indexOf(state.portal) !== -1) page = state.portal;
         else if (valid.indexOf(remembered) !== -1) page = remembered;
       } else {
@@ -366,6 +422,7 @@
 </script>
 <script src="assets/js/rasavelle.js" defer></script>
   <script src="assets/js/rasavelle-ecosystem.js" defer></script>
+  <script src="assets/js/kitchen-intelligence.js" defer></script>
 
 <div class="daily-modal" id="dailyRecipeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dailyModalTitle">
   <div class="daily-modal-backdrop" data-daily-close></div>

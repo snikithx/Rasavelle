@@ -79,3 +79,7 @@ Small structured data is stored in localStorage. Uploaded recipe photos are stor
 
 ## International recipe additions
 Added source-based Chicken Tinga-Style Enchiladas (Mexico), Classic Hummus (Middle East), and Tomato & Basil Bruschetta (Italy), with dish-specific photo assignments and a source audit record. Guided cooking explanations now use adult-neutral, plain-language wording.
+
+
+## Kitchen Intelligence (v11)
+See [KITCHEN_INTELLIGENCE_v11.md](KITCHEN_INTELLIGENCE_v11.md) for the new pantry, leftovers, family planning and backend setup.

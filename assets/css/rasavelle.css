@@ -2129,3 +2129,55 @@ body > * { position:relative; z-index:1; }
     min-height:320px!important;padding:13px 11px 10px!important;
   }
 }
+
+
+/* Kitchen Intelligence — editorial styling aligned with Rasavelle's cream/olive palette */
+.kitchen-intelligence-portal{max-width:1160px;margin-inline:auto}
+.ki-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 22px;border-bottom:1px solid #e2e4dc;padding-bottom:12px}
+.ki-tab{border:1px solid #dfe4d8;background:#fff;border-radius:999px;padding:11px 17px;color:#455247;font:600 13px "DM Sans",sans-serif;cursor:pointer}
+.ki-tab.is-active{background:#354b3b;color:#fff;border-color:#354b3b}
+.ki-panel{background:#fff;border:1px solid #e8e9e2;border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 35px rgba(39,49,40,.045)}
+.ki-panel[hidden]{display:none!important}
+.ki-panel h3{font-family:"Playfair Display",Georgia,serif;font-size:25px;color:#28372c;margin:0 0 8px}
+.ki-intro-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.ki-count{background:#edf1e9;color:#415441;padding:9px 13px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.ki-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:end;margin:20px 0}
+.ki-form-grid label{display:flex;flex-direction:column;gap:7px;color:#526052;font-size:12px;font-weight:700}
+.ki-form-grid input,.ki-form-grid select,.ki-pantry-toolbar input,.ki-pantry-toolbar select{width:100%;min-width:0;border:1px solid #dfe4dc;border-radius:11px;padding:12px 13px;background:#fff;color:#29362c;font:500 13px "DM Sans",sans-serif;outline:none}
+.ki-form-grid input:focus,.ki-form-grid select:focus,.ki-pantry-toolbar input:focus,.ki-pantry-toolbar select:focus{border-color:#72866f;box-shadow:0 0 0 3px rgba(114,134,111,.13)}
+.ki-form-grid>.primary-btn{min-height:43px;align-self:end}
+.ki-pantry-toolbar{display:flex;gap:12px;margin:24px 0 14px}
+.ki-pantry-toolbar input{flex:1}.ki-pantry-toolbar select{max-width:240px}
+.ki-pantry-list{display:grid;gap:9px}
+.ki-pantry-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 15px;border:1px solid #e8ebe4;border-radius:13px;background:#fcfcfa}
+.ki-pantry-item>div:first-child{display:grid;gap:4px;min-width:0}
+.ki-pantry-item strong,.ki-match-card strong{color:#29372c;font-size:14px}
+.ki-pantry-item small,.ki-match-card small{color:#7b857a;font-size:11px;line-height:1.5}
+.ki-item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ki-item-actions .chip{font-size:11px;padding:7px 10px}
+.ki-match-heading{margin-top:30px}
+.ki-match-heading h3{margin-bottom:5px}
+.ki-smart-matches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
+.ki-match-group{background:#f8f8f3;border-radius:14px;padding:15px;min-width:0}
+.ki-match-group h4{margin:0 0 12px;color:#394a3c;font-size:14px}
+.ki-match-card{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e9ece5;border-radius:11px;padding:12px;margin:8px 0}
+.ki-match-card>div{display:grid;gap:4px;min-width:0}
+.ki-match-card .chip{white-space:nowrap;font-size:11px;padding:8px 10px}
+.ki-expiry-hint{color:#9a6832!important;font-weight:700}
+.ki-safety-note{background:#f8f4e9;border:1px solid #eadfc4;color:#685634;padding:15px 17px;border-radius:13px;margin:20px 0;font-size:12px;line-height:1.7}
+.ki-safety-note p{margin:6px 0 0}
+.ki-safety-block{background:#fff4ed;border:1px solid #e8c8b7;color:#733f2b;border-radius:13px;padding:16px;margin:16px 0;font-size:13px;line-height:1.65}
+.ki-safety-block p{margin:7px 0 0}
+.ki-wide{grid-column:1/-1}
+.ki-consent{display:flex!important;flex-direction:row!important;align-items:center;gap:9px!important}
+.ki-consent input{width:auto}
+.ki-plan-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.ki-family-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ki-day-plan{border:1px solid #e6e9e1;border-radius:13px;padding:14px;background:#fcfcfa}
+.ki-day-plan h4{margin:0 0 10px;color:#3d503f}
+.ki-day-plan>div{display:grid;grid-template-columns:85px 1fr;gap:3px 10px;padding:8px 0;border-top:1px solid #edf0ea}
+.ki-day-plan small{color:#798478;font-size:10px}.ki-day-plan strong{font-size:12px;color:#29372c}.ki-day-plan span{grid-column:2;color:#879084;font-size:10px}
+.ki-privacy-note{font-size:11px;color:#7a8478;margin-top:20px}
+.ki-empty{padding:18px;background:#fafbf8;border-radius:12px}
+@media(max-width:850px){.ki-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ki-smart-matches{grid-template-columns:1fr}.ki-family-plan{grid-template-columns:1fr}}
+@media(max-width:560px){.ki-tabs{gap:7px}.ki-tab{padding:9px 12px;font-size:11px}.ki-form-grid{grid-template-columns:1fr}.ki-pantry-toolbar{flex-direction:column}.ki-pantry-toolbar select{max-width:none}.ki-pantry-item{align-items:flex-start;flex-direction:column}.ki-item-actions{justify-content:flex-start}.ki-intro-row{align-items:flex-start;flex-direction:column}.ki-match-card{flex-direction:column}.ki-match-card .chip{align-self:flex-start}.ki-plan-actions>*{width:100%}}

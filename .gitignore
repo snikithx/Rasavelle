@@ -10,3 +10,6 @@ dist/
 build/
 .env
 .env.*
+
+# Netlify local state
+.netlify

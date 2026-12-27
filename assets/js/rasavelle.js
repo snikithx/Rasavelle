@@ -449,7 +449,7 @@ async function render(){
 
 const portalHistory=['home'];
 function showPortal(id, fromBack=false){
- const valid=['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','profile','personal-recipe-detail'];
+ const valid=['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','kitchen-intelligence','profile','personal-recipe-detail'];
  const target=valid.includes(id)?id:'home';
  try{localStorage.setItem('rasavelle-active-portal',target);}catch(e){}
  persistAppState();
@@ -1058,14 +1058,43 @@ function restoreChat(logId){
   }
  }catch(e){console.warn('Could not restore Rasavelle chat history.',e)}
 }
-function appendChat(logId,question,recipe){
+async function appendChat(logId,question,recipe){
  const log=document.getElementById(logId);
  const user=document.createElement('div');user.className='chat-bubble user';user.textContent=question;log.appendChild(user);
  const typing=document.createElement('div');typing.className='chat-bubble bot typing';typing.textContent='Rasavelle is thinking…';log.appendChild(typing);log.scrollTop=log.scrollHeight;
  persistChat(logId);
- const history=[...log.querySelectorAll('.chat-bubble')].slice(-8).map(node=>node.textContent||'');
- const answer=cookingAnswer(question,recipe,history);
- window.setTimeout(()=>{typing.textContent=answer;typing.style.whiteSpace='pre-line';typing.classList.remove('typing');log.scrollTop=log.scrollHeight;persistChat(logId);},450);
+ const history=[...log.querySelectorAll('.chat-bubble')].filter(node=>node!==typing).slice(-12).map(node=>({
+  role:node.classList.contains('user')?'user':'assistant',
+  content:(node.textContent||'').slice(0,2000)
+ }));
+ try{
+  const response=await fetch('https://rasavelle-ai-backend.netlify.app/.netlify/functions/rasavelle-chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    message:question,
+    history,
+    recipe:recipe?{
+     title:recipe.title||'',
+     description:recipe.desc||'',
+     ingredients:Array.isArray(recipe.ingredients)?recipe.ingredients.slice(0,40):[],
+     steps:Array.isArray(recipe.steps)?recipe.steps.slice(0,15):[],
+     time:recipe.time||''
+    }:null,
+    pantry:(()=>{try{return JSON.parse(localStorage.getItem('rasavelle_kitchen_pantry')||'[]').slice(0,60)}catch{return []}})(),
+    familyPreferences:(()=>{try{return JSON.parse(localStorage.getItem('rasavelle_family_preferences')||'null')}catch{return null}})()
+   })
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);
+  typing.textContent=data.reply||"I couldn't form a reply just now. Please try again.";
+ }catch(error){
+  console.error('Rasavelle AI chat error:',error);
+  typing.textContent=error.message==='Failed to fetch'
+   ?"I couldn't reach Rasavelle's AI service. Please check the backend setup and try again."
+   :`I'm having trouble answering right now. ${error.message||'Please try again in a moment.'}`;
+ }
+ typing.style.whiteSpace='pre-line';typing.classList.remove('typing');log.scrollTop=log.scrollHeight;persistChat(logId);
 }
 document.getElementById('inlineChatForm').addEventListener('submit',e=>{
  e.preventDefault();const input=document.getElementById('inlineChatInput'),q=input.value.trim();if(!q)return;appendChat('inlineChatLog',q,activeCookingRecipe);input.value='';
@@ -1162,7 +1191,7 @@ document.getElementById('savedCount').textContent=saved.size;renderCards(recipes
 // Restore the last visited portal on every device, not only mobile.
 try{
  const remembered=localStorage.getItem('rasavelle-active-portal');
- const valid=['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','profile'];
+ const valid=['home','discover','meal-types','collections','about','saved-portal','cook-portal','ai-assistant','weekly-planner','my-cookbook','cook-with-what-you-have','kitchen-intelligence','profile'];
  if(isSameTabReload){
   if(valid.includes(remembered))restoredPortal=remembered;
   if(valid.includes(savedUiState.portal))restoredPortal=savedUiState.portal;
