@@ -46,7 +46,7 @@
     <a href="#ai-assistant" data-route="ai-assistant">AI assistant</a>
     <a href="#about" data-route="about">About</a>
     <a href="https://mail.google.com/mail/?view=cm&fs=1&to=snikitha073%40gmail.com&su=Rasavelle%20Suggestion" target="_blank" rel="noopener noreferrer" class="contact-link">Suggestion box</a>
-  </nav><button class="saved" id="savedBtn">♡ Saved recipes <span id="savedCount">0</span></button>
+  </nav><a class="mobile-suggestion-link" href="mailto:snikitha073@gmail.com?subject=Rasavelle%20Suggestion" aria-label="Send a suggestion by email">✉ Suggestion</a><button class="saved" id="savedBtn">♡ Saved recipes <span id="savedCount">0</span></button>
 </header>
 <main>
 <section class="hero portal-page" id="home">
@@ -298,7 +298,35 @@
 })();
 </script>
 
-  <script src="assets/js/rasavelle.js" defer></script>
+  <div class="mobile-first-visit" id="mobileFirstVisit" role="dialog" aria-modal="true" aria-labelledby="mobileFirstVisitTitle" hidden>
+  <div class="mobile-first-visit-card">
+    <button class="mobile-first-visit-close" id="mobileFirstVisitClose" type="button" aria-label="Close message">×</button>
+    <div class="eyebrow">A little note from Rasavelle</div>
+    <h2 id="mobileFirstVisitTitle">Enjoy Rasavelle on a bigger screen</h2>
+    <p>For the best experience, we recommend opening Rasavelle on a laptop or desktop. You can still explore and cook with us on your phone.</p>
+    <button class="primary-btn" id="mobileFirstVisitOkay" type="button">Continue on mobile</button>
+  </div>
+</div>
+<script>
+(function(){
+  if(!window.matchMedia('(max-width: 760px)').matches)return;
+  const note=document.getElementById('mobileFirstVisit');
+  if(!note)return;
+  let seen=false;
+  try{seen=localStorage.getItem('rasavelle-mobile-first-note-seen')==='1'}catch(e){}
+  if(seen)return;
+  note.hidden=false;document.body.classList.add('mobile-first-note-open');
+  const dismiss=()=>{
+    note.hidden=true;document.body.classList.remove('mobile-first-note-open');
+    try{localStorage.setItem('rasavelle-mobile-first-note-seen','1')}catch(e){}
+  };
+  document.getElementById('mobileFirstVisitClose')?.addEventListener('click',dismiss);
+  document.getElementById('mobileFirstVisitOkay')?.addEventListener('click',dismiss);
+  note.addEventListener('click',e=>{if(e.target===note)dismiss()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!note.hidden)dismiss()});
+})();
+</script>
+<script src="assets/js/rasavelle.js" defer></script>
   <script src="assets/js/rasavelle-ecosystem.js" defer></script>
 
 <div class="daily-modal" id="dailyRecipeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dailyModalTitle">

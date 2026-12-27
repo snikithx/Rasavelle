@@ -1869,3 +1869,57 @@ body > * { position:relative; z-index:1; }
  .kitchen-motion-card{animation:none!important;transition:none!important}
  .kitchen-motion-card video{transition:none!important}
 }
+
+
+/* Rasavelle mobile-only refinements requested in Dec 2026. Desktop rules are untouched. */
+.mobile-suggestion-link{display:none}
+.mobile-first-visit[hidden]{display:none!important}
+.mobile-first-visit{display:none}
+@media(max-width:760px){
+  .mobile-suggestion-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    flex:0 0 auto;text-decoration:none;border:1px solid #d8ded3;
+    background:#fffefa;color:#526b55;border-radius:24px;
+    padding:8px 10px;font-size:11px;white-space:nowrap
+  }
+  .topbar{gap:7px}
+  .topbar .saved{padding:8px 10px;font-size:11px;white-space:nowrap}
+  .mobile-first-visit:not([hidden]){
+    display:flex;position:fixed;inset:0;z-index:20000;
+    align-items:center;justify-content:center;padding:22px;
+    background:rgba(24,34,26,.58);backdrop-filter:blur(5px)
+  }
+  .mobile-first-visit-card{
+    position:relative;width:min(100%,420px);background:#fffefa;
+    border:1px solid #e6e7dd;border-radius:20px;padding:28px 22px 22px;
+    box-shadow:0 24px 80px rgba(0,0,0,.22)
+  }
+  .mobile-first-visit-card h2{margin:10px 0;font:600 27px/1.15 'Playfair Display',serif;color:#27372b}
+  .mobile-first-visit-card p{font-size:14px;line-height:1.7;color:#687368;margin:0 0 20px}
+  .mobile-first-visit-close{
+    position:absolute;right:12px;top:12px;width:34px;height:34px;
+    border:1px solid #dfe3d9;border-radius:50%;background:#f5f6f0;
+    color:#526b55;font-size:22px;line-height:1
+  }
+  body.mobile-first-note-open{overflow:hidden}
+  .hero-image{overflow:visible!important;margin:18px 8px 46px!important}
+  .floating{z-index:12!important;left:10px!important;right:auto!important;bottom:10px!important;max-width:calc(100% - 26px);padding:12px 14px!important}
+  .floating strong{font-size:15px!important}.floating small{font-size:10px!important}
+  .floating-video-card{z-index:3!important}
+  .floating-video-landscape{width:112px!important;height:72px!important;right:8px!important;bottom:112px!important;transform:rotate(2deg)!important}
+  .floating-video-portrait{width:58px!important;height:94px!important;right:8px!important;top:8px!important;transform:rotate(-2deg)!important}
+  .floating-video-card span{font-size:7px!important;padding:12px 5px 5px!important}
+  .cook-portal .mobile-sidekick-backdrop.is-visible{
+    display:block!important;position:fixed!important;inset:0!important;z-index:10015!important;
+    background:rgba(25,35,27,.28)!important;pointer-events:auto!important
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open{z-index:10020!important;display:flex!important}
+  .cook-portal .mobile-sidekick-launcher{z-index:10010!important;pointer-events:auto!important}
+  .cook-portal .inline-assistant .mobile-sidekick-close{z-index:4!important;pointer-events:auto!important}
+}
+@media(max-width:380px){
+  .mobile-suggestion-link{font-size:10px;padding:7px 8px}
+  .topbar .saved{font-size:10px;padding:7px 8px}
+  .floating{max-width:calc(100% - 18px)!important}
+  .floating-video-landscape{width:100px!important;height:66px!important}
+}

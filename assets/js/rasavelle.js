@@ -1031,8 +1031,18 @@ function refreshAiRecipeOptions(){
  else select.value='';
  select.disabled=false;
 }
-document.getElementById('cookAskAi').addEventListener('click',()=>{refreshAiRecipeOptions();if(activeCookingRecipe)document.getElementById('aiRecipeSelect').value=activeCookingRecipe.id;showPortal('ai-assistant')});
-document.getElementById('openFullAi').addEventListener('click',()=>{refreshAiRecipeOptions();if(activeCookingRecipe)document.getElementById('aiRecipeSelect').value=activeCookingRecipe.id;showPortal('ai-assistant')});
+document.getElementById('cookAskAi').addEventListener('click',()=>{
+ refreshAiRecipeOptions();
+ if(activeCookingRecipe)document.getElementById('aiRecipeSelect').value=activeCookingRecipe.id;
+ showPortal('ai-assistant');
+ document.getElementById('ai-assistant')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('openFullAi').addEventListener('click',()=>{
+ refreshAiRecipeOptions();
+ if(activeCookingRecipe)document.getElementById('aiRecipeSelect').value=activeCookingRecipe.id;
+ showPortal('ai-assistant');
+ document.getElementById('ai-assistant')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
 refreshAiRecipeOptions();
 restoreChat('inlineChatLog');
 restoreChat('fullChatLog');
@@ -1108,7 +1118,7 @@ if(restoredPortal==='discover' && document.getElementById('search').value.trim()
 })();
 
 
-// Mobile cooking sidekick drawer: stays out of the recipe flow until requested.
+// Mobile cooking sidekick drawer: reliable open/close controls on touch devices.
 (() => {
  const portal=document.getElementById('cook-portal');
  const panel=portal?.querySelector('.inline-assistant');
@@ -1123,15 +1133,17 @@ if(restoredPortal==='discover' && document.getElementById('search').value.trim()
   backdrop.classList.toggle('is-visible',open);
   launcher.classList.toggle('is-hidden',open);
   launcher.setAttribute('aria-expanded',String(open));
+  backdrop.setAttribute('aria-hidden',String(!open));
   document.body.classList.toggle('sidekick-drawer-open',open);
+  if(open)setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),120);
+  else launcher.focus({preventScroll:true});
  };
  launcher.addEventListener('click',()=>setOpen(true));
  close.addEventListener('click',()=>setOpen(false));
  backdrop.addEventListener('click',()=>setOpen(false));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('mobile-sidekick-open'))setOpen(false)});
  window.addEventListener('resize',()=>{if(!mobile())setOpen(false)});
- const observer=new MutationObserver(()=>{
-  if(portal.hidden || portal.style.display==='none')setOpen(false);
- });
+ const observer=new MutationObserver(()=>{if(portal.hidden||portal.style.display==='none')setOpen(false)});
  observer.observe(portal,{attributes:true,attributeFilter:['hidden','style']});
+ window.addEventListener('pagehide',()=>setOpen(false));
 })();
