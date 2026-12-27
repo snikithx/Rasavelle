@@ -733,36 +733,58 @@ const chatMemory={lastIntent:null,lastIngredient:null,lastQuestion:null};
 
 function normaliseChatText(value){
  return String(value||'').toLowerCase().trim()
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[’‘]/g,"'")
   .replace(/\b(u|ur|r)\b/g,'you')
-  .replace(/\bhy\b/g,'hi')
+  .replace(/\b(ya|yup|yep)\b/g,'yes')
+  .replace(/\b(nope|nah)\b/g,'no')
+  .replace(/\b(hy|hiii+|heyy+|helo+)\b/g,'hello')
   .replace(/\byo\b/g,'hello')
   .replace(/\bsup\b/g,'what is up')
-  .replace(/\bhv\b/g,'have')
-  .replace(/\bhve\b/g,'have')
+  .replace(/\b(hv|hve)\b/g,'have')
   .replace(/\bhafta\b/g,'have to')
-  .replace(/\bdont\b/g,'do not')
-  .replace(/\bdoesnt\b/g,'does not')
-  .replace(/\bdidnt\b/g,'did not')
-  .replace(/\bcant\b/g,'cannot')
+  .replace(/\b(gonna)\b/g,'going to')
+  .replace(/\b(wanna)\b/g,'want to')
+  .replace(/\b(gotta)\b/g,'got to')
+  .replace(/\b(kinda)\b/g,'kind of')
+  .replace(/\b(sort[a]?)\b/g,'sort of')
+  .replace(/\b(dunno)\b/g,'do not know')
+  .replace(/\b(dont|doesnt|didnt|isnt|arent|wasnt|werent|havent|hasnt|hadnt)\b/g,(m)=>({dont:'do not',doesnt:'does not',didnt:'did not',isnt:'is not',arent:'are not',wasnt:'was not',werent:'were not',havent:'have not',hasnt:'has not',hadnt:'had not'}[m]))
+  .replace(/\b(cant|cannot)\b/g,'cannot')
   .replace(/\bwont\b/g,'will not')
-  .replace(/\bim\b/g,'i am')
-  .replace(/\bive\b/g,'i have')
-  .replace(/\bpls|plz\b/g,'please')
-  .replace(/\b(tq|thx|ty)\b/g,'thank you')
+  .replace(/\b(im)\b/g,'i am')
+  .replace(/\b(ive)\b/g,'i have')
+  .replace(/\b(id)\b/g,'i would')
+  .replace(/\b(ill)\b/g,'i will')
+  .replace(/\b(pls|plz|plss)\b/g,'please')
+  .replace(/\b(tq|thx|ty|tnx)\b/g,'thank you')
   .replace(/\b(btw)\b/g,'by the way')
-  .replace(/\bidk\b/g,'i do not know')
-  .replace(/\bimo\b/g,'in my opinion')
-  .replace(/\brn\b/g,'right now')
+  .replace(/\b(idk)\b/g,'i do not know')
+  .replace(/\b(imo|imho)\b/g,'in my opinion')
+  .replace(/\b(fyi)\b/g,'for your information')
+  .replace(/\b(brb)\b/g,'be right back')
+  .replace(/\b(omg|omfg)\b/g,'oh my god')
+  .replace(/\b(lmk)\b/g,'let me know')
+  .replace(/\b(rn)\b/g,'right now')
+  .replace(/\b(w\/o)\b/g,'without')
   .replace(/\bw\/\b/g,'with')
-  .replace(/\bw\/o\b/g,'without')
-  .replace(/\bqty\b/g,'quantity')
-  .replace(/\btsp\b/g,'teaspoon')
-  .replace(/\btbsp\b/g,'tablespoon')
-  .replace(/\bmins?\b/g,'minutes')
-  .replace(/\bsecs?\b/g,'seconds')
-  .replace(/[’']/g,"'")
-  .replace(/\s+/g,' ');
+  .replace(/\b(qty)\b/g,'quantity')
+  .replace(/\b(tsp)\b/g,'teaspoon')
+  .replace(/\b(tbsp)\b/g,'tablespoon')
+  .replace(/\b(mins?)\b/g,'minutes')
+  .replace(/\b(secs?)\b/g,'seconds')
+  .replace(/\b(rec[iy]pe|recepie)\b/g,'recipe')
+  .replace(/\b(ingrediants|ingrediant)\b/g,'ingredient')
+  .replace(/\b(vegitable|vegitables|vegetabels)\b/g,'vegetables')
+  .replace(/\b(chiken|chikn)\b/g,'chicken')
+  .replace(/\b(biyani|biriyani)\b/g,'biryani')
+  .replace(/\b(tomatos)\b/g,'tomatoes')
+  .replace(/\b(cookng|cokking)\b/g,'cooking')
+  .replace(/([a-z])\1{2,}/g,'$1$1')
+  .replace(/\s+/g,' ')
+  .trim();
 }
+
 function cookingAnswerLegacy(question,recipe,history=[]){
  const raw=question.trim(),q=normaliseChatText(raw);
  const name=recipe?recipe.title:'your dish';
@@ -921,6 +943,80 @@ function cookingAnswerLegacy(question,recipe,history=[]){
 function cookingAnswer(question,recipe,history=[]){
  const q=normaliseChatText(question).replace(/[!.?,]+$/,'').trim();
  const key=searchKey(q.replace(/^(what are|what is|tell me about|recipe for|how to make)\s+/,''));
+ // Natural taste feedback and casual reactions should receive direct, useful replies.
+ const tasteText=q.toLowerCase();
+ const recipeTitle=String(recipe?.title||'').toLowerCase();
+ const recent=Array.isArray(history)?history.slice(-6).join(' ').toLowerCase():'';
+ const hasRecipe=!!recipe;
+ const has=(re)=>re.test(q);
+ const casualProfanity=/\b(fuck(?:ing)?|shit(?:ty)?|crap|damn|hell|wtf|ffs|bitch|bloody)\b/i.test(q);
+ // Short conversational turns should feel like a conversation, not a failed search.
+ if(/^(hello|hey|hi|good morning|good afternoon|good evening|what is up|how are you|how is it going|whats up)$/.test(q)){
+  return (["Heyyy! 👋 What's happening in your kitchen today?","Hii! 😊 I'm all ears. Are we cooking, fixing a recipe, or just chatting food?","Hey chef! 😄 What are we making today?"][Math.floor(Math.random()*3)])+(hasRecipe?` Still working on ${recipe.title}?`:"");
+ }
+ if(/^(good night|night|see you|bye|goodbye)$/.test(q))return "Byeee! 👋 Have a lovely day, and come back when the kitchen calls. 💚";
+ if(/^(how are you|how r u|how is it going|whats up)$/.test(q))return "I'm doing great now that we're talking food 😄 How's your cooking going?";
+ if(/^(aww+|haha+|lol+|lmao+|hehe+|😂+|😭+|omg+)$/.test(q))return /aww/.test(q)?"Awww 🥹 tell me more!": "😂 Okay, I need the story. What happened?";
+ if(/^(thanks|thank you|thank you so much|tq|thx|ty)$/.test(q))return "Anytime! 💚 That's what I'm here for. Happy cooking!";
+ if(/^(ok|okay|alright|cool|nice|great|awesome|perfect|got it|understood)$/.test(q))return "Lovely 😄 Want to keep going, or is there anything else about the recipe you'd like to tweak?";
+ if(/^(no|nope|nah|not that|not really)$/.test(q))return "Gotcha — wrong direction. 😅 Tell me what you had in mind and I'll switch gears.";
+ if(/^(yes|yeah|yep|yup|sure|please do)$/.test(q))return "You got it! 😊 What would you like me to help with next?";
+ if(/^(idk|i do not know|not sure|no idea|anything)$/.test(q))return "No stress! Let's make it easy 😄 Are you in the mood for something sweet, spicy, light, or filling?";
+ if(/^(you are|ur|you) (stupid|dumb|useless|idiot|annoying)$/.test(q)||/^(fuck you|shut up|you suck)$/.test(q))return "Oof 😅 I clearly missed the mark. Tell me what you actually need and I'll try again — no judgement.";
+ // Food feedback: understand natural phrasing, misspellings and casual emphasis.
+ if(has(/\b(sour|tangy|tart|acidic)\b/) && has(/\b(too|very|so|quite|little|bit|super|really|damn|freaking|fucking)\b|sour|tangy|tart|acidic/)){
+  if(/berry|breakfast bowl|yogurt|yoghurt|smoothie|fruit/.test(recipeTitle))return "Ahh, too tangy? 😅 Mix in half a mashed ripe banana or 1–2 teaspoons of honey, a little at a time. Add a spoon of oats if you want to mellow the sharpness. Skip lemon and sour fruit. Taste after each addition.";
+  return "Oof, too sour! 😅 Add sweetness a little at a time (a pinch of sugar or jaggery for savoury dishes, or honey for suitable dishes). In a curry, extra cooked onion or a little coconut milk may help. Don't add more lemon or tamarind. What dish are we fixing?";
+ }
+ if(has(/\b(spicy|hot|chilli|chili|peppery|burning)\b/) && has(/\b(too|very|so|really|damn|freaking|much|hot)\b/)){
+  return "Whoa, too much heat! 🌶️ Try adding more of the non-spicy base, a little coconut milk/cream or plain yoghurt if it suits the dish. Serve with rice, bread or curd. Avoid adding water alone — it can thin the flavour without reducing the chilli much.";
+ }
+ if(has(/\b(salty|salt)\b/) && has(/\b(too|very|so|much|salty)\b/)){
+  return "Too salty? Easy, let's rescue it. Add more unsalted ingredients or liquid that suits the recipe, then rebalance the texture. A little potato can absorb some liquid but won't magically remove all the salt. What are you making?";
+ }
+ if(has(/\b(bland|tasteless|boring|no taste|no flavour|flavorless)\b/)){
+  return "Needs a flavour boost? 😄 Add a little salt first, then build with the right spices, herbs, garlic, ginger or a squeeze of citrus depending on the dish. Add gradually and taste. Is it a curry, snack, salad or something sweet?";
+ }
+ if(has(/\b(dry|dried out|overcooked)\b/)){
+  return "Ah, sounds a bit dry. Add moisture gradually: a spoon of warm stock, water, sauce, milk or yoghurt depending on the dish. Cover briefly on low heat if it's still cooking. What are we trying to save?";
+ }
+ if(has(/\b(burnt|burned|scorched)\b/)){
+  return "Oh no 😬 First, take it off the heat and don't scrape the burnt bottom into the food. Transfer the unburnt portion to a clean pan and taste it. If the burnt flavour has spread throughout, it may not be fully fixable. What got burnt?";
+ }
+ if(has(/\b(watery|too thin|runny)\b/)){
+  return "Too runny? Let it simmer uncovered for a few minutes if the recipe allows, stirring so it doesn't catch. You can also thicken with a suitable slurry or mashed ingredients. What dish is it?";
+ }
+ if(has(/\b(thick|too thick|stiff)\b/)){
+  return "Too thick? Add a splash of warm water, stock, milk or other liquid that belongs in the recipe. Stir in gradually until the texture feels right.";
+ }
+ if(has(/\b(no oven|without oven|dont have oven|do not have oven|no microwave|without microwave|no blender|without blender)\b/)){
+  return "No worries — we can work around that! 😊 Tell me which appliance you don't have and I'll suggest a stovetop or no-special-equipment method where possible.";
+ }
+ if(has(/\b(bored|nothing to do|what should i eat|what to eat|what can i cook|what should i cook|suggest something|surprise me)\b/)){
+  return "Let's find you something tasty! 😋 I can suggest a quick snack, a filling meal, a sweet treat or something using ingredients you already have. What ingredients are in your kitchen?";
+ }
+ if(casualProfanity && has(/\b(why|what|how|help|fix|make|cook|recipe|taste|sour|spicy|salty|burnt|dry)\b/)){
+  // Keep the useful food intent; casual language is not a reason to reject the request.
+ }
+ if(/\b(too sour|very sour|so sour|quite sour|sour dude|too tangy|too tart|too acidic|sour taste)\b/.test(tasteText)){
+  if(/berry|breakfast bowl|yogurt|yoghurt|smoothie|fruit/.test(recipeTitle)){
+   return `Ah, got you! 😅 Berry bowls can turn too sour when the berries or yoghurt are tart. To balance this bowl right now, mix in ½ a ripe mashed banana or 1–2 teaspoons of honey (or maple syrup), a little at a time, and taste again. Add a few more oats or chopped nuts if you want it less sharp. Skip lemon or other sour fruit. Next time, use sweeter ripe berries and mild, less-tangy yoghurt.`;
+  }
+  return `Got it — let's balance the sourness. 😊 Add a small amount of sweetness (½ teaspoon sugar, jaggery or honey at a time) if it suits the dish, then taste. For a savoury curry or gravy, a little extra cooked onion, coconut milk or cream may soften the tang, depending on the recipe. Don't add more lemon or tamarind. Which part tastes sour — the sauce, fruit or the whole dish?`;
+ }
+ if(/^(aww+|awww+|haha+|lol+|hehe+|nice+|great+|cool+|okay+|ok+|thanks+|thank you+)$/.test(tasteText)){
+  if(/^aww+/.test(tasteText))return "Aww 😊 I'm here! Tell me what you're thinking or what you'd like to change in the recipe.";
+  if(/^(haha+|lol+|hehe+)$/.test(tasteText))return "😂 What happened? Tell me — I'm listening.";
+  if(/^(thanks+|thank you+)$/.test(tasteText))return "You're welcome! 😊 Happy cooking.";
+  return "Lovely! 😊 What would you like to do next?";
+ }
+
+ if(/\b(what about it|what about that|and then|then what|whats next|what next|how about it|is that okay|is it okay)\b/.test(q) && recent){
+  return hasRecipe?`For ${recipe.title}, follow the next step in the method and check the texture before moving on. 😊 If you mean a particular ingredient or step, tell me which one and I'll explain it.`:"I can help with that — which ingredient or step are you referring to?";
+ }
+ if(/\b(why|how come)\b/.test(q) && /\b(that|it|this)\b/.test(q) && recent){
+  return hasRecipe?`Good question! 😊 Are you asking why that step matters in ${recipe.title}, or why the result turned out that way? Tell me which bit and I'll break it down simply.`:"Tell me which part you're referring to and I'll explain the reason in plain language.";
+ }
  if(/^(idk|i do not know|not sure|no idea)$/.test(key)){
   return "No worries 😊 Want me to suggest something easy? I can help with breakfast, a quick snack, a vegetarian meal or a chicken dish.";
  }
@@ -967,7 +1063,8 @@ function appendChat(logId,question,recipe){
  const user=document.createElement('div');user.className='chat-bubble user';user.textContent=question;log.appendChild(user);
  const typing=document.createElement('div');typing.className='chat-bubble bot typing';typing.textContent='Rasavelle is thinking…';log.appendChild(typing);log.scrollTop=log.scrollHeight;
  persistChat(logId);
- const answer=cookingAnswer(question,recipe);
+ const history=[...log.querySelectorAll('.chat-bubble')].slice(-8).map(node=>node.textContent||'');
+ const answer=cookingAnswer(question,recipe,history);
  window.setTimeout(()=>{typing.textContent=answer;typing.style.whiteSpace='pre-line';typing.classList.remove('typing');log.scrollTop=log.scrollHeight;persistChat(logId);},450);
 }
 document.getElementById('inlineChatForm').addEventListener('submit',e=>{
