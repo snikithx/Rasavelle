@@ -1942,3 +1942,31 @@ body > * { position:relative; z-index:1; }
   .cook-portal .inline-assistant.mobile-sidekick-open .chat-form button{pointer-events:auto!important}
   .mobile-suggestion-link,.contact-link{touch-action:manipulation;cursor:pointer}
 }
+
+/* Reference-matched mobile sidekick drawer. */
+@media(max-width:760px){
+  .cook-portal .inline-assistant.mobile-sidekick-open{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;inset:0!important;width:100vw!important;
+    height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+    z-index:10020!important;overflow:hidden!important;
+    background:#fffefa!important;padding:18px 13px 14px!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    flex-direction:column!important;gap:12px!important;
+  }
+  .cook-portal .mobile-sidekick-backdrop.is-visible{
+    display:block!important;visibility:visible!important;position:fixed!important;
+    inset:0!important;z-index:10018!important;background:rgba(25,35,27,.28)!important;
+    pointer-events:auto!important;
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open .assistant-heading{flex:0 0 auto!important}
+  .cook-portal .inline-assistant.mobile-sidekick-open .assistant-hint{flex:0 0 auto!important}
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-suggestions{flex:0 0 auto!important}
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-log{
+    flex:1 1 auto!important;min-height:120px!important;height:auto!important;
+    overflow-y:auto!important;
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-form{flex:0 0 auto!important}
+  .cook-portal .inline-assistant.mobile-sidekick-open .text-link{flex:0 0 auto!important}
+  .cook-portal .mobile-sidekick-launcher{touch-action:manipulation;pointer-events:auto!important}
+}
