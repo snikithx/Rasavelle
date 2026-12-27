@@ -1923,3 +1923,22 @@ body > * { position:relative; z-index:1; }
   .floating{max-width:calc(100% - 18px)!important}
   .floating-video-landscape{width:100px!important;height:66px!important}
 }
+
+/* Final mobile interaction overrides: keep assistant drawer clickable and visible. */
+@media(max-width:760px){
+  .cook-portal .mobile-sidekick-launcher{display:flex!important;pointer-events:auto!important;touch-action:manipulation}
+  .cook-portal .mobile-sidekick-backdrop.is-visible{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;inset:0!important;z-index:10018!important;
+    pointer-events:auto!important
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;inset:0!important;z-index:10020!important;
+    pointer-events:auto!important;transform:none!important
+  }
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-form,
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-form input,
+  .cook-portal .inline-assistant.mobile-sidekick-open .chat-form button{pointer-events:auto!important}
+  .mobile-suggestion-link,.contact-link{touch-action:manipulation;cursor:pointer}
+}

@@ -1118,32 +1118,93 @@ if(restoredPortal==='discover' && document.getElementById('search').value.trim()
 })();
 
 
-// Mobile cooking sidekick drawer: reliable open/close controls on touch devices.
-(() => {
- const portal=document.getElementById('cook-portal');
- const panel=portal?.querySelector('.inline-assistant');
- const launcher=document.getElementById('mobileSidekickLauncher');
- const backdrop=document.getElementById('mobileSidekickBackdrop');
- const close=document.getElementById('mobileSidekickClose');
- if(!portal||!panel||!launcher||!backdrop||!close)return;
- const mobile=()=>window.matchMedia('(max-width: 760px)').matches;
- const setOpen=open=>{
-  if(!mobile())return;
-  panel.classList.toggle('mobile-sidekick-open',open);
-  backdrop.classList.toggle('is-visible',open);
-  launcher.classList.toggle('is-hidden',open);
-  launcher.setAttribute('aria-expanded',String(open));
-  backdrop.setAttribute('aria-hidden',String(!open));
-  document.body.classList.toggle('sidekick-drawer-open',open);
-  if(open)setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),120);
-  else launcher.focus({preventScroll:true});
- };
- launcher.addEventListener('click',()=>setOpen(true));
- close.addEventListener('click',()=>setOpen(false));
- backdrop.addEventListener('click',()=>setOpen(false));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('mobile-sidekick-open'))setOpen(false)});
- window.addEventListener('resize',()=>{if(!mobile())setOpen(false)});
- const observer=new MutationObserver(()=>{if(portal.hidden||portal.style.display==='none')setOpen(false)});
- observer.observe(portal,{attributes:true,attributeFilter:['hidden','style']});
- window.addEventListener('pagehide',()=>setOpen(false));
+
+
+
+/* Robust mobile AI shortcut + native Gmail app launch. */
+(function(){
+  const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+  const portal=document.getElementById('cook-portal');
+  const panel=portal?.querySelector('.inline-assistant');
+  const launcher=document.getElementById('mobileSidekickLauncher');
+  const backdrop=document.getElementById('mobileSidekickBackdrop');
+  const closeBtn=document.getElementById('mobileSidekickClose');
+
+  function openSidekick(){
+    if(!isMobile()||!portal||!panel)return;
+    panel.classList.add('mobile-sidekick-open');
+    if(backdrop){backdrop.classList.add('is-visible');backdrop.setAttribute('aria-hidden','false');}
+    if(launcher){launcher.classList.add('is-hidden');launcher.setAttribute('aria-expanded','true');}
+    document.body.classList.add('sidekick-drawer-open');
+    // Move the assistant above the recipe view and make its controls immediately usable.
+    panel.style.setProperty('display','flex','important');
+    panel.style.setProperty('visibility','visible','important');
+    panel.style.setProperty('pointer-events','auto','important');
+    window.setTimeout(()=>document.getElementById('inlineChatInput')?.focus({preventScroll:true}),180);
+  }
+  function closeSidekick(){
+    if(!panel)return;
+    panel.classList.remove('mobile-sidekick-open');
+    if(backdrop){backdrop.classList.remove('is-visible');backdrop.setAttribute('aria-hidden','true');}
+    if(launcher){launcher.classList.remove('is-hidden');launcher.setAttribute('aria-expanded','false');}
+    document.body.classList.remove('sidekick-drawer-open');
+    panel.style.removeProperty('display');
+    panel.style.removeProperty('visibility');
+    panel.style.removeProperty('pointer-events');
+  }
+  // Capture clicks so other mobile UI handlers cannot swallow the shortcut.
+  document.addEventListener('click',function(event){
+    const launch=event.target.closest('#mobileSidekickLauncher');
+    const close=event.target.closest('#mobileSidekickClose');
+    const shade=event.target.closest('#mobileSidekickBackdrop');
+    const openAi=event.target.closest('#cookAskAi');
+    if(launch){event.preventDefault();event.stopImmediatePropagation();openSidekick();return;}
+    if(close||shade){event.preventDefault();event.stopImmediatePropagation();closeSidekick();return;}
+    if(openAi&&isMobile()){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if(typeof refreshAiRecipeOptions==='function')refreshAiRecipeOptions();
+      if(typeof activeCookingRecipe!=='undefined'&&activeCookingRecipe){
+        const sel=document.getElementById('aiRecipeSelect');
+        if(sel)sel.value=String(activeCookingRecipe.id);
+      }
+      if(typeof showPortal==='function')showPortal('ai-assistant');
+    }
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel?.classList.contains('mobile-sidekick-open'))closeSidekick();});
+  window.addEventListener('resize',()=>{if(!isMobile())closeSidekick();});
+
+  function launchGmailApp(event){
+    if(!isMobile())return;
+    event.preventDefault();
+    event.stopPropagation();
+    const to='snikitha073@gmail.com';
+    const subject=encodeURIComponent('Rasavelle Suggestion');
+    const body=encodeURIComponent('Hi Rasavelle team,\\n\\nMy suggestion: ');
+    const ua=navigator.userAgent||'';
+    let appUrl, fallback='mailto:'+to+'?subject='+subject+'&body='+body;
+    if(/Android/i.test(ua)){
+      appUrl='intent://co?to='+to+'&subject='+subject+'&body='+body+
+        '#Intent;scheme=googlegmail;package=com.google.android.gm;end';
+    }else if(/iPhone|iPad|iPod/i.test(ua)){
+      appUrl='googlegmail://co?to='+encodeURIComponent(to)+'&subject='+subject+'&body='+body;
+    }else{
+      window.location.href=fallback;
+      return;
+    }
+    let appOpened=false;
+    const markOpened=()=>{appOpened=true;};
+    document.addEventListener('visibilitychange',markOpened,{once:true});
+    window.addEventListener('pagehide',markOpened,{once:true});
+    window.location.href=appUrl;
+    window.setTimeout(()=>{
+      if(!appOpened && !document.hidden)window.location.href=fallback;
+    },900);
+  }
+  document.addEventListener('click',function(event){
+    const link=event.target.closest('[data-mobile-gmail="1"]');
+    if(link&&isMobile())launchGmailApp(event);
+  },true);
+  // A second delegated listener keeps the launcher functional if the recipe portal is re-rendered.
+  if(closeBtn)closeBtn.setAttribute('type','button');
 })();
