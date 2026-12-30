@@ -7,26 +7,15 @@ This is an upgrade to the existing Rasavelle project, not a replacement.
 - **Indian pantry**: ingredient, category, quantity, unit, purchase date and expiry date; edit, remove and mark finished; local persistence; expiry-first ordering; recipe-catalogue matching with available/missing ingredients and match percentages.
 - **Rescue My Leftovers**: cooked leftovers and raw ingredients, storage-age/condition questions, conservative safety gate, and recipe-catalogue suggestions. Unsafe or uncertain cooked leftovers are not used in suggestions.
 - **Family meal intelligence**: household size, diet, spice preference, budget, cooking time, cuisine preferences, dislikes and allergies; explicit consent before saving; seven-day catalogue-based meal plan.
-- Existing AI chat now sends the pantry and saved family preferences to the server-side Netlify function as optional context. Family preferences are only stored after the user checks the consent box.
+- The existing AI chat has been restored to its v9 local rule-based cooking assistant. It runs entirely in the browser and does not call an external API. Family preferences are stored only after the user checks the consent box.
 - Existing recipe pages, journal, meal planner and search remain in place.
 
 ## Storage
 Pantry and family preferences are stored in this browser using localStorage. They are not cloud-synchronised. Clear them from the Kitchen Intelligence page or the browser's site data.
 
-## AI backend
-The AI function is in `netlify/functions/rasavelle-chat.mjs`. It uses the OpenAI Responses API with `gpt-6-luna`; API keys stay in Netlify environment variables, never in frontend code.
+## Connectivity
 
-Required Netlify environment variables (scope: Functions):
-- `OPENAI_API_KEY` — your OpenAI API key; add it directly in Netlify, never in GitHub.
-- `RASAVELLE_ALLOWED_ORIGIN` — `https://snikithx.github.io`
-
-The frontend endpoint is `https://rasavelle-ai-backend.netlify.app/.netlify/functions/rasavelle-chat`.
-
-## Deployment layout
-- GitHub Pages serves the website from the repository root as before.
-- Netlify publishes only `netlify-public/` and runs functions from `netlify/functions/`. This keeps the function source outside the publish directory.
-- Connect the GitHub repository to the Netlify project `rasavelle-ai-backend`. Do not change GitHub Pages' root publishing setup.
-- After setting environment variables, trigger a new production deploy so the function receives them.
+This version does not require Netlify, an OpenAI API key, or any backend connection for the chatbot. The local cooking assistant uses the website's built-in response logic.
 
 ## Important limitations
 - The pantry matcher and weekly family plan are local catalogue-based logic, not generated AI. Match percentages describe ingredient overlap only; they are not guarantees of suitability.
